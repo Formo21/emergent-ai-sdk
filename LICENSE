@@ -1,0 +1,26 @@
+Emergent AI Core SDK — End User License Agreement (EULA)
+Copyright (c) 2026 Gabriel Oscar Casco <omegavirtualmachine@gmail.com>
+Independent Scientific Researcher, Formosa, Argentina. All rights reserved.
+
+1. FREE LITE EDITION (Default Mode)
+   You are granted a non-exclusive, royalty-free license to download, evaluate,
+   and integrate the Free LITE mode of Emergent AI Core (up to 5 concurrent
+   agents, 6 observation channels, and 8 discrete actions) for personal,
+   academic, and evaluation purposes.
+
+2. COMMERCIAL PRO / STUDIO / OEM EDITIONS (Ed25519 Offline License Key)
+   Unlocking > 5 agents, 256 observation channels, 6-DOF continuous control,
+   Layer 5 exact CDCL SAT / Bitmask CSP / Alpha-Beta PVS solvers, and
+   commercial redistribution requires a valid signed Ed25519 license key
+   (`GFIT-LIC-V1-...`) purchased through an authorized channel (Paddle Billing,
+   Unity Asset Store, Fab, or direct OEM agreement).
+
+3. RESTRICTIONS
+   - You may NOT reverse engineer, decompile, disassemble, or attempt to
+     bypass the Ed25519 cryptographic license verification in the binaries.
+   - You may NOT redistribute unlocked PRO/STUDIO/OEM license keys.
+
+4. WARRANTY DISCLAIMER
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.

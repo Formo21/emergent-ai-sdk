@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emergent-ai-sdk"
+version = "7.0.0"
+description = "Emergent AI Core — Zero-Training Native Adaptive AI SDK (0 SGD, Pure Rust + C99 ABI)"
+readme = "../../README.md"
+requires-python = ">=3.9"
+license = {text = "Proprietary (Free LITE / Commercial PRO via Ed25519 Key)"}
+authors = [
+    {name = "Gabriel Oscar Casco", email = "omegavirtualmachine@gmail.com"}
+]
+dependencies = ["numpy>=1.24"]
+
+[tool.setuptools]
+py-modules = ["emergent_ai_sdk"]

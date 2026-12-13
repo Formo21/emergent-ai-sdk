@@ -1,0 +1,14 @@
+{
+  "name": "@formo21/emergent-ai-wasm",
+  "version": "7.0.0",
+  "description": "Emergent AI Core v7.0.0 — Zero-Dependency WebAssembly Adaptive AI SDK",
+  "type": "module",
+  "main": "emergent_ai_wasm.js",
+  "files": [
+    "emergent_ai_wasm.js",
+    "emergent_ai_gfit.wasm",
+    "demo_browser.html"
+  ],
+  "author": "Gabriel Oscar Casco <omegavirtualmachine@gmail.com>",
+  "license": "SEE LICENSE IN ../../LICENSE"
+}

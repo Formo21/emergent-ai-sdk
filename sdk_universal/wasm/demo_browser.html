@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emergent AI Core v6.5.0 — Live WebAssembly Demo</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #e2e8f0; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; color: #38bdf8; }
+    p.sub { margin: 0 0 14px; color: #94a3b8; font-size: 0.9rem; }
+    canvas { background: #111827; border: 1px solid #334155; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+    .bar { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; }
+    button { background: #2563eb; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.warn { background: #dc2626; }
+    button.sec { background: #334155; }
+    input { background: #1e293b; border: 1px solid #475569; color: #e2e8f0; padding: 8px 10px; border-radius: 6px; width: 320px; font-family: monospace; font-size: 0.8rem; }
+    .stats { margin-top: 10px; font-family: monospace; font-size: 0.88rem; color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <h1>Emergent AI Core v6.5.0 — WebAssembly Browser Demo (0 GPU · 0 Neural Nets · 0 Server)</h1>
+  <p class="sub">El agente aprende la física 2-DOF en vivo desde cero. Haz clic en el lienzo para mover el objetivo o presiona <b>Invertir Controles</b> para ver la adaptación en vivo.</p>
+  <canvas id="arena" width="680" height="400"></canvas>
+  <div class="stats" id="stats">Cargando emergent_ai_gfit.wasm...</div>
+  <div class="bar">
+    <button class="warn" id="btnInvert">Invertir Ejes en Vivo (Shock)</button>
+    <button class="sec" id="btnReset">Reiniciar Tabula Rasa</button>
+  </div>
+  <div class="bar">
+    <input id="licInput" placeholder="Opcional: clave offline GFIT-LIC-V1-..." />
+    <button id="btnAct">Activar Offline</button>
+    <button class="sec" id="btnDeact">Desactivar</button>
+  </div>
+
+  <script type="module">
+    import { EmergentAIWasm } from "./emergent_ai_wasm.js";
+    const canvas = document.getElementById("arena");
+    const ctx = canvas.getContext("2d");
+    const statsEl = document.getElementById("stats");
+
+    let core, agent;
+    let ax = 140, ay = 200, tx = 520, ty = 200;
+    let inverted = false, step = 0, lastErr = null, lastU = [0, 0], lastRmse = 0;
+
+    function resetAgent() {
+      if (agent) agent.destroy();
+      agent = core.createAgent(2, 2, 1.0, 0.14);
+      agent.configure({ quantMode: 2, seed: 42 });
+      ax = 140; ay = 200; lastErr = null; step = 0;
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const r = canvas.getBoundingClientRect();
+      tx = e.clientX - r.left;
+      ty = e.clientY - r.top;
+    });
+    document.getElementById("btnInvert").onclick = () => { inverted = !inverted; };
+    document.getElementById("btnReset").onclick = () => { inverted = false; resetAgent(); };
+
+    async function boot() {
+      try {
+        core = await EmergentAIWasm.load("./emergent_ai_gfit.wasm");
+      } catch (err) {
+        statsEl.textContent = "Sirve esta carpeta por HTTP local (ej: python -m http.server 8080) para cargar WASM: " + err;
+        return;
+      }
+      resetAgent();
+
+      document.getElementById("btnAct").onclick = () => {
+        const rc = core.activateLicense(document.getElementById("licInput").value);
+        const st = core.licenseStatus();
+        alert(`gfit_license_activate => ${rc} | tier=${st.tier} | maxAgents=${st.maxAgents}`);
+      };
+      document.getElementById("btnDeact").onclick = () => {
+        core.deactivateLicense();
+        const st = core.licenseStatus();
+        alert(`Desactivada offline -> tier=${st.tier} (LITE)`);
+      };
+
+      function tick() {
+        const ex = (ax - tx) / 200.0;
+        const ey = (ay - ty) / 200.0;
+        const obs = [ex, ey];
+        if (lastErr !== null) {
+          lastRmse = agent.observeContinuous(lastU, [obs[0] - lastErr[0], obs[1] - lastErr[1]]);
+        }
+        lastErr = obs;
+        const u = agent.decideContinuous(obs, [ex * 6.0, ey * 6.0], 2);
+        lastU = u;
+        const sign = inverted ? -1.0 : 1.0;
+        ax = Math.max(20, Math.min(canvas.width - 20, ax + sign * u[0] * 5.2));
+        ay = Math.max(20, Math.min(canvas.height - 20, ay + sign * u[1] * 5.2));
+        step++;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "#1e293b";
+        for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+        for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath(); ctx.arc(tx, ty, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = inverted ? "#f97316" : "#38bdf8";
+        ctx.beginPath(); ctx.arc(ax, ay, 14, 0, Math.PI * 2); ctx.fill();
+
+        const dist = Math.hypot(ax - tx, ay - ty).toFixed(1);
+        const st = core.licenseStatus();
+        statsEl.textContent = `Core v${core.version} WASM | Tier=${st.tier} | Step=${step} | Dist=${dist}px | ContRMSE=${lastRmse.toFixed(4)} | Ejes=${inverted ? "INVERTIDOS!" : "NORMALES"}`;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    boot();
+  </script>
+</body>
+</html>
